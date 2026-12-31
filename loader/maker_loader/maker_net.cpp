@@ -56,7 +56,23 @@ Err wifiConnect(const char* ssid, const char* pass, char ipOut[16]) {
 #if defined(ARDUINO_ARCH_ESP32)
   s_discReason = 0;
 #endif
+#if defined(ARDUINO_ARCH_ESP32)
+  // Bazı ESP32-C3 SuperMini kartlarda anten yüksek vericide sorun çıkarır, bazılarında düşük güçte modem duyulmaz.
+  // Her denemede verici gücünü kademeli değiştir (17 -> 8,5 -> 13 dBm); ilk deneme varsayılana yakın.
+  static uint8_t s_try = 0;
+  static const wifi_power_t kPow[] = {WIFI_POWER_17dBm, WIFI_POWER_8_5dBm, WIFI_POWER_13dBm};
+  WiFi.setSleep(false);
+  WiFi.setAutoReconnect(false);
+  WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);   // aynı adlı birden çok erişim noktasında (mesh) en güçlüsünü seç
+  WiFi.setSortMethod(WIFI_CONNECT_AP_BY_SIGNAL);
+  const wifi_power_t pw = kPow[s_try % 3];
+  s_try++;
+  WiFi.setTxPower(pw);
+#endif
   WiFi.begin(ssid, (pass && pass[0]) ? pass : nullptr);
+#if defined(ARDUINO_ARCH_ESP32)
+  WiFi.setTxPower(pw);  // bazı çekirdek sürümlerinde yalnızca begin()'den sonra uygulanır
+#endif
   uint32_t t0 = millis();
   bool sawNoNet = false;
   while (millis() - t0 < MAKER_WIFI_TIMEOUT_MS) {

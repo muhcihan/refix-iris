@@ -10,7 +10,7 @@
 #endif
 #endif
 
-#define MAKER_LOADER_VERSION "0.1.0"
+#define MAKER_LOADER_VERSION "0.1.1"
 #define MAKER_PROTO 1
 
 // Sunucu ana makinesi (yalnızca https, port 443). Derleme anında değiştirilebilir.
