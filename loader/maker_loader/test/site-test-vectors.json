@@ -1,0 +1,23 @@
+{
+  "note": "YALNIZCA TEST: geçici anahtarla üretildi, özel anahtar atıldı/paylaşılmadı. Bu açık anahtarı gerçek loader derlemesine GÖMME.",
+  "algorithm": "ECDSA P-256, SHA-256(signingString), imza ham r||s (64 bayt, base64)",
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEA4bsiMMmNLOgHdoD6uLxUX7a9Eiv\njFJDYwDn/gu74E8OqQPKyokMmm+1pFOfRC0Qjml2+2ltD8hc77mZsArB6A==\n-----END PUBLIC KEY-----\n",
+  "publicKeyHex": "040386ec88c32634b3a01dda03eae2f1517edaf448af8c52436300e7fe0bbbe04f0ea903caca890c9a6fb5a4539f442d108e6976fb696d0fc85cefb999b00ac1e8",
+  "firmwareSampleHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+  "manifest": {
+    "v": 1,
+    "chip": "esp32c3",
+    "version": "0.1.0",
+    "build": 7,
+    "size": 64,
+    "sha256": "fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+    "sig": "WGIfHJptVgOEoQ1S13P7RjUVRBZV8Klzmpw9uaqw+saWjIRacz/U3ugfPRVf09TUfXUDl2lO+/l0PmpNxLQA8A=="
+  },
+  "signingString": "refix-maker-fw|v1|esp32c3|0.1.0|7|64|fdeab9acf3710362bd2658cdc9a29e8f9c757fcf9811603a8c447cd1d9151108",
+  "signedDigestHex": "87bc3dd333e00e80fd180354e1dd0b6c4ffca1b373fe41fbad8b11dfcabd866e",
+  "signatureHex": "58621f1c9a6d560384a10d52d773fb463515441655f0a9739a9c3db9aab0fac6968c845a733fd4dee81f3d155fd3d4d47d750397694efbf9743e6a4dc4b400f0",
+  "negative": {
+    "tamperedBuild": 6,
+    "expect": "imza geçersiz (build değiştirildi)"
+  }
+}

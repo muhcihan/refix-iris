@@ -1,0 +1,11 @@
+# Gizli bilgiler ve yerel dosyalar: ASLA commitlenmez
+Secrets.h
+*.pem
+*.key
+signing/
+loader/maker_loader/maker_ci_flags.h
+# Derleme çıktıları
+build/
+*.bin
+*.elf
+*.map
