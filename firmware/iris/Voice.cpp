@@ -1,5 +1,7 @@
 #include "Voice.h"
 #include "BoardProfile.h"
+#include <Preferences.h>
+#include <ArduinoJson.h>
 #include <WiFi.h>
 #include <algorithm>
 #include "freertos/stream_buffer.h"
@@ -971,6 +973,7 @@ static void printHelp() {
   Serial.println();
   Serial.println("Iris komutları (Seri Monitör, 115200, satır sonu: Newline):");
   Serial.println("  iris durum             çalışma durumu, Wi-Fi, bellek, tur sayıları");
+  Serial.println("  iris json {...}        siteden gelen pin JSON'unu kaydet (sonra yeniden başlar);  iris json sil: sil");
   Serial.println("  iris pin               pin raporu: JSON'dan gelen pinler, çakışma ve rezerve pin denetimi (mikrofonsuz)");
   Serial.println("  iris saat              I2S saatini (BCLK/WS) ölç (mikrofonsuz)");
   Serial.println("  iris ton               hoparlörden üç notalı test sesi");
@@ -1023,6 +1026,22 @@ void voiceCommand(const String& line) {
   if (cmd == "" || cmd == "yardim" || cmd == "yardım" || cmd == "?") printHelp();
   else if (cmd == "durum") printStatus();
   else if (cmd == "pin") irisPinReport();
+  else if (cmd == "json") {
+    // Siteden gelen DeviceConfig JSON'unu seriden ver: iris json {"v":1,"board":...}
+    JsonDocument d;
+    if (!arg.length()) { VLOGLN("[IRIS] Kullanım: iris json {\"v\":1,\"board\":\"...\",\"chip\":\"...\",\"modules\":[...]}  |  iris json sil"); return; }
+    if (a == "sil") {
+      Preferences p; p.begin(NVS_NS, false); p.remove("config"); p.end();
+      VLOGLN("[IRIS] JSON silindi, yeniden başlatılıyor (varsayılan pinler)"); delay(300); ESP.restart(); return;
+    }
+    const DeserializationError e = deserializeJson(d, arg);
+    if (e || !d["modules"].is<JsonArray>() || !d["modules"].size()) { VLOGF("[IRIS] JSON geçersiz: %s (modules dizisi gerekli)\n", e ? e.c_str() : "modules yok/boş"); return; }
+    if (arg.length() > 3072) { VLOGLN("[IRIS] JSON çok büyük (en çok 3072 bayt)"); return; }
+    Preferences p; p.begin(NVS_NS, false); const bool ok = p.putString("config", arg) == arg.length(); p.end();
+    if (!ok) { VLOGLN("[IRIS] JSON kaydedilemedi"); return; }
+    VLOGF("[IRIS] JSON kaydedildi (%u bayt), yeniden başlatılıyor; sonra \"iris pin\" ile doğrula\n", (unsigned)arg.length());
+    delay(300); ESP.restart();
+  }
   else if (cmd == "saat") queueJob(Job::Clock);
   else if (cmd == "wifi") {
     if (!arg.length()) {

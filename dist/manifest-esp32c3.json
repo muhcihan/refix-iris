@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "chip": "esp32c3",
+  "version": "0.1.0",
+  "build": 1,
+  "size": 1238624,
+  "sha256": "b345d5940d57912e8514878dddddee1295357d02240fbcd29d55658e7580a999",
+  "sig": "pa8Q0Cs69wecEU+Son45/btTicdyBwgdmOUnCRngRqvwsfjhAnzwPhocSZSui9xN1SEHtH5S8prhArh7tCXLpg=="
+}

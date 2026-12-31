@@ -15,7 +15,7 @@
 
 // Sunucu ana makinesi (yalnızca https, port 443). Derleme anında değiştirilebilir.
 #ifndef MAKER_API_HOST
-#define MAKER_API_HOST "refix-site.vercel.app"
+#define MAKER_API_HOST "heyrefix.app"
 #endif
 #define MAKER_API_PORT 443
 

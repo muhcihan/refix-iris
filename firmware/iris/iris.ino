@@ -32,7 +32,7 @@ void loop() {
       String low = l;
       low.toLowerCase();
       if (low == "iris" || low.startsWith("iris ")) voiceCommand(l.length() > 4 ? l.substring(5) : String());
-    } else if (lineBuf.length() < 400) {
+    } else if (lineBuf.length() < 3200) {
       lineBuf += c;
     } else {
       lineBuf = "";
