@@ -1,6 +1,6 @@
 # Refix Iris
 
-Türkçe sesli yapay zekâ firmware'i (ESP32-C3). Mikrofona konuşursun, Iris dinler, düşünür ve hoparlörden cevap verir.
+Türkçe sesli yapay zekâ firmware'i (ESP32 ailesi: C3, S3, klasik ESP32). Mikrofona konuşursun, Iris dinler, düşünür ve hoparlörden cevap verir.
 Ekran varsa siyah zeminde beyaz gözlerle yanıt verir. Açık kaynak (MIT).
 
 > Durum: **v0.1.0, taslak.** Derleniyor; donanımda henüz denenmedi. Mikrofon olmadan denenebilen testleri var (aşağıda).
@@ -25,19 +25,20 @@ Refix Maker sitesi ──(Web Serial)──► Ön yükleyici (loader) ──(Wi
 | `firmware/iris/` | Iris firmware: ses (I2S), ağ ve sohbet (OpenRouter), sade yüz, test komutları |
 | `docs/` | Ayrıntılı belgeler |
 
-## Donanım (varsayılan pinler)
+## Desteklenen kartlar
 
-JSON yoksa bu pinler kullanılır. Normalde pinler siteden gelir.
+Mantık (ses, ağ, sohbet, test komutları) her çipte aynıdır. Kart farkları tek dosyadadır: `firmware/iris/BoardProfile.h`
+(varsayılan pinler ve kullanılamayan pinler). Yeni kart eklemek için oraya bir blok eklemek yeter.
 
-| Modül | Sinyal | GPIO |
-|---|---|---|
-| INMP441 mikrofon | SCK (BCLK) / WS / SD | 7 / 10 / 21 |
-| MAX98357A amfi | BCLK / LRC / DIN | 7 / 10 / 20 (BCLK ve LRC mikrofonla ortak) |
-| BOOT tuşu | basılı tut, konuş, bırak | 9 |
-| LED | dinlerken yanar | 8 |
-| ST7789 ekran (isteğe bağlı) | JSON'daki `tft-st7789` pinleri | |
+| Çip | Örnek kartlar | Varsayılan BCLK / WS / amfi DIN / mikrofon SD | BOOT / LED |
+|---|---|---|---|
+| ESP32-C3 | SuperMini | 7 / 10 / 20 / 21 | 9 / 8 (aktif LOW) |
+| ESP32-S3 | DevKitC, XIAO ESP32S3 | 4 / 5 / 7 / 6 | 0 / yok |
+| ESP32 | DevKit (WROOM-32) | 26 / 25 / 27 / 32 | 0 / 2 |
 
-ESP32-C3 yalnızca **2.4 GHz** Wi-Fi'ye bağlanır.
+Pinler normalde siteden gelen JSON'dan okunur, yukarıdakiler yalnızca JSON yokken kullanılır.
+BCLK ve WS pinleri mikrofon (INMP441) ile amfi (MAX98357A) arasında ortaktır. ESP32-C3 ve ESP32-S3'te USB seri için `CDCOnBoot=cdc` kullanılır.
+ESP32 klasik kartta 34-39 numaralı pinler yalnız girişdir (mikrofon SD için uygun, amfi DIN için değil).
 
 ## Mikrofonsuz test
 
@@ -58,16 +59,26 @@ Seri Monitör: 115200 baud, satır sonu Newline.
 - Dinlerken konuştuğun ses cümle cümle OpenRouter'a (STT) gider; cevap için sorun ve son 3 tur (LLM), konuşma için cevap metni (TTS). Beklerken hiçbir şey gitmez.
 - Wi-Fi parolası ve anahtar flash'ta **şifrelenmeden** durur. Cihaza fiziksel erişimi olan okuyabilir.
 
-## Derleme
+## Derleme ve kartı doğrudan yükleme
 
 Arduino core `esp32:esp32` **3.3.12**, kütüphaneler: `ArduinoJson` 7.x, `Adafruit GFX Library`, `Adafruit ST7735 and ST7789 Library`.
 
 ```
-arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc,PartitionScheme=default firmware/iris
+bash tools/build-all.sh            # C3, S3, ESP32: çıktı build/<çip>/
 ```
 
-Firmware, loader'ın bölüm tablosundaki `app1` bölümüne (yaklaşık 1,25 MB) sığmalıdır. v0.1.0: 1,235 MB (%94).
-Ön yükleyici için bkz. `loader/maker_loader/` ve `docs/LOADER.md`.
+Tek çip: `arduino-cli compile --fqbn esp32:esp32:esp32c3:CDCOnBoot=cdc,PartitionScheme=default firmware/iris`
+
+USB ile doğrudan yükleme (ön yükleyiciye gerek yok; kartı BOOT'a basılı tutarak bilgisayara tak):
+
+```
+esptool --chip esp32c3 --port COM5 write-flash 0x0 build/esp32c3/iris.ino.merged.bin
+```
+
+Sonra Seri Monitör (115200, Newline): `iris wifi Ağ,Şifre`, `iris anahtar sk-or-...`, `iris pin`, `iris saat`, `iris ton`, `iris sor Merhaba`.
+
+Firmware, ön yükleyicinin bölüm tablosundaki `app1` bölümüne (yaklaşık 1,25 MB) sığmalıdır. ESP32-C3 v0.1.0: 1,235 MB (%94).
+Ön yükleyici için bkz. `loader/maker_loader/` ve `docs/LOADER.md`. İmzalama: `tools/maker-sign.mjs`.
 
 ## Kaynak ve teşekkür
 

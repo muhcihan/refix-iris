@@ -293,7 +293,7 @@ void netWifiScan() {
           (int)WiFi.channel(i), (int)WiFi.RSSI(i), authText(WiFi.encryptionType(i)), mine ? "  <- ayarlardaki ağ" : "");
   }
   if (!found) {
-    VLOGF("[WiFi] \"%s\" listede YOK. ESP32-C3 yalnızca 2.4 GHz ağları görür; adı \"_5G\" ile biten ağa "
+    VLOGF("[WiFi] \"%s\" listede YOK. ESP32 yalnızca 2.4 GHz ağları görür; adı \"_5G\" ile biten ağa "
           "bağlanamaz.\n", creds.ssid.c_str());
   }
   WiFi.scanDelete();

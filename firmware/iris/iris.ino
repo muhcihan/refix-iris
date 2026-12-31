@@ -1,4 +1,4 @@
-// Refix Iris — sesli yapay zekâ firmware'i (ESP32-C3). Açık kaynak, bkz. README.md
+// Refix Iris — sesli yapay zekâ firmware'i (ESP32 ailesi: C3, S3, klasik). Açık kaynak, bkz. README.md
 //
 // Akış: siteden (Refix Maker) gelen pinler ön yükleyici (loader) ile NVS'ye yazılır; bu firmware onları
 // okur, Wi-Fi'ye bağlanır ve OpenRouter ile Türkçe sesli sohbet eder: dinle -> düşün -> konuş.

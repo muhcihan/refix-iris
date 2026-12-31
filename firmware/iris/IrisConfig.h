@@ -16,7 +16,7 @@ extern int8_t PIN_I2S_WS;     // INMP441 WS  + MAX98357A LRC  (ortak)
 extern int8_t PIN_I2S_DOUT;   // -> MAX98357A DIN
 extern int8_t PIN_I2S_DIN;    // <- INMP441 SD
 extern int8_t PIN_BOOT_BTN;   // BOOT tuşu (GPIO 9): basılı tut, konuş, bırak
-extern int8_t PIN_LED;        // SuperMini mavi LED (GPIO 8, aktif LOW)
+extern int8_t PIN_LED;        // LED (-1: yok); aktif seviye BoardProfile.h
 
 // ---- ekran (isteğe bağlı: tft-st7789 modülü varsa) ----
 struct TftPins { int8_t sclk = -1, mosi = -1, cs = -1, dc = -1, rst = -1, bl = -1; bool present = false; };

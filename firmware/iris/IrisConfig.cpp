@@ -1,13 +1,14 @@
 #include "IrisConfig.h"
+#include "BoardProfile.h"
 #include <Preferences.h>
 #include <ArduinoJson.h>
 
-int8_t PIN_I2S_BCLK = 7;
-int8_t PIN_I2S_WS   = 10;
-int8_t PIN_I2S_DOUT = 20;
-int8_t PIN_I2S_DIN  = 21;
-int8_t PIN_BOOT_BTN = 9;
-int8_t PIN_LED      = 8;
+int8_t PIN_I2S_BCLK = PROFILE.bclk;
+int8_t PIN_I2S_WS = PROFILE.ws;
+int8_t PIN_I2S_DOUT = PROFILE.dout;
+int8_t PIN_I2S_DIN = PROFILE.din;
+int8_t PIN_BOOT_BTN = PROFILE.bootBtn;
+int8_t PIN_LED = PROFILE.led;
 TftPins PINS_TFT;
 IrisHas HAS;
 
@@ -67,21 +68,18 @@ bool irisLoadConfig() {
 // ---------- pin raporu (mikrofonsuz test) ----------
 struct PinUse { int8_t pin; const char* what; };
 
-static bool isReservedC3(int p, const char** why) {
-  if (p >= 12 && p <= 17) { *why = "dahili flash"; return true; }
-  if (p == 18 || p == 19) { *why = "USB (D-/D+)"; return true; }
-  return false;
-}
-
 void irisPinReport() {
   Serial.println();
+  Serial.printf("[PIN] Çip: %s\n", PROFILE.chip);
   Serial.printf("[PIN] Ayar kaynağı: %s | cihaz adı: %s\n", HAS.json ? "siteden gelen JSON (NVS)" : "JSON yok, varsayılan pinler", devName.c_str());
   PinUse uses[16];
+
   int n = 0;
   uses[n++] = {PIN_I2S_BCLK, "I2S BCLK (mikrofon SCK + amfi BCLK)"};
   uses[n++] = {PIN_I2S_WS, "I2S WS (mikrofon WS + amfi LRC)"};
   uses[n++] = {PIN_I2S_DIN, "mikrofon SD (veri girişi)"};
   uses[n++] = {PIN_I2S_DOUT, "amfi DIN (veri çıkışı)"};
+  if (pinInputOnly(PIN_I2S_DOUT)) Serial.printf("[PIN]   UYARI: GPIO %d yalnız giriş, amfi DIN çıkış ister\n", PIN_I2S_DOUT);
   uses[n++] = {PIN_BOOT_BTN, "BOOT tuşu"};
   uses[n++] = {PIN_LED, "LED"};
   if (PINS_TFT.present) {
@@ -96,13 +94,11 @@ void irisPinReport() {
   for (int i = 0; i < n; i++) {
     if (uses[i].pin < 0) continue;
     const char* why = "";
-    const bool bad = isReservedC3(uses[i].pin, &why);
+    const bool bad = pinReserved(uses[i].pin, &why);
     Serial.printf("[PIN]   GPIO %-2d  %-38s%s%s\n", uses[i].pin, uses[i].what, bad ? "  <-- UYARI: " : "", bad ? why : "");
     if (bad) problems++;
     for (int j = 0; j < i; j++) {
       if (uses[j].pin != uses[i].pin) continue;
-      const bool sharedI2s = (j < 2 && i < 2) ? false : false;   // BCLK/WS zaten tek kayıt: ikinci kullanım yok
-      (void)sharedI2s;
       Serial.printf("[PIN]   ÇAKIŞMA: GPIO %d hem \"%s\" hem \"%s\"\n", uses[i].pin, uses[j].what, uses[i].what);
       problems++;
     }

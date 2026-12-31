@@ -26,8 +26,12 @@
 #include <sdkconfig.h>
 #if defined(CONFIG_IDF_TARGET_ESP32C3)
 #define MAKER_CHIP "esp32c3"
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+#define MAKER_CHIP "esp32s3"
+#elif defined(CONFIG_IDF_TARGET_ESP32)
+#define MAKER_CHIP "esp32"
 #else
-#error "Refix Maker loader v1 yalnızca ESP32-C3 ve ESP8266 içindir."
+#error "Refix Iris loader: ESP32, ESP32-S3, ESP32-C3 ve ESP8266 desteklenir."
 #endif
 #else
 #error "Desteklenmeyen mimari"

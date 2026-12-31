@@ -1,4 +1,5 @@
 #include "Voice.h"
+#include "BoardProfile.h"
 #include <WiFi.h>
 #include <algorithm>
 #include "freertos/stream_buffer.h"
@@ -97,8 +98,8 @@ bool voiceTexts(uint32_t& ver, String& heard, String& answer, String& note) {
   return true;
 }
 
-static void ledOn()  { digitalWrite(PIN_LED, LOW); }
-static void ledOff() { digitalWrite(PIN_LED, HIGH); }
+static void ledOn()  { if (PIN_LED >= 0) digitalWrite(PIN_LED, PROFILE.ledActiveLow ? LOW : HIGH); }
+static void ledOff() { if (PIN_LED >= 0) digitalWrite(PIN_LED, PROFILE.ledActiveLow ? HIGH : LOW); }
 
 // 20 ms'lik RMS -> 0..1 (logaritmik: ~40 dB -> 0, ~75 dB -> 1)
 static float levelOf(float rms) {
@@ -891,7 +892,7 @@ static void taskMain() {
   const String none;
   setTexts(&none, &none, &none);
   setPhase(VoicePhase::Starting);
-  pinMode(PIN_LED, OUTPUT);
+  if (PIN_LED >= 0) pinMode(PIN_LED, OUTPUT);
   ledOff();
   pinMode(PIN_BOOT_BTN, INPUT_PULLUP);
   llmSetPersona(irisName());
@@ -1036,7 +1037,7 @@ void voiceCommand(const String& line) {
       netSaveWifi(ssid, pass);
       VLOGF("[IRIS] Wi-Fi kaydedildi: \"%s\" (şifre %s).\n", ssid.c_str(), netMask(pass).c_str());
       if (ssid.endsWith("_5G") || ssid.endsWith("-5G"))
-        VLOGLN("[IRIS] DİKKAT: ESP32-C3 yalnızca 2.4 GHz ağlara bağlanır; \"_5G\" ile biten ağı görmez.");
+        VLOGLN("[IRIS] DİKKAT: ESP32 yalnızca 2.4 GHz ağlara bağlanır; \"_5G\" ile biten ağı görmez.");
     }
   }
   else if (cmd == "anahtar") {
